@@ -31,12 +31,10 @@
             border: none;
         }
 
-        /* Hide the "via GIPHY" link */
         p {
             display: none;
         }
 
-        /* YouTube embed - hidden but playing audio */
         .youtube-container {
             position: absolute;
             top: -9999px;
@@ -46,7 +44,6 @@
             overflow: hidden;
         }
 
-        /* Play button overlay */
         .play-overlay {
             position: fixed;
             top: 50%;
@@ -88,25 +85,32 @@
                 height="315" 
                 src="https://www.youtube.com/embed/XtBXxnmPYwU?enablejsapi=1&controls=0&showinfo=0&rel=0&modestbranding=1&loop=1&playlist=XtBXxnmPYwU"
                 frameborder="0" 
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share">
+                allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share">
         </iframe>
     </div>
 
-    <button class="play-overlay" id="playButton">▶</button>
+    <!-- The play button is not needed if autoplay is desired, but you can leave it as a fallback -->
+    <button class="play-overlay hidden" id="playButton">▶</button>
     
     <p><a href="https://giphy.com/gifs/11kcEW8uNh8RwY">via GIPHY</a></p>
 
+    <!-- Load the YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        const playButton = document.getElementById('playButton');
-        const youtubePlayer = document.getElementById('youtubePlayer');
+        let player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtubePlayer', {
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
 
-        playButton.addEventListener('click', function() {
-            // Start YouTube video with autoplay
-            youtubePlayer.src = youtubePlayer.src.replace('enablejsapi=1', 'autoplay=1&enablejsapi=1');
-            
-            // Hide play button
-            playButton.classList.add('hidden');
-        });
+        function onPlayerReady(event) {
+            // Mute the player to allow autoplay on most browsers
+            event.target.mute();
+            event.target.playVideo();
+        }
     </script>
 </body>
 </html>
